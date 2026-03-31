@@ -1,0 +1,277 @@
+---
+title: "LLM providers"
+description: "Configure the language model that generates video scripts and search terms."
+---
+
+MoneyPrinterTurbo uses an LLM to write the video script and produce the stock-footage search terms. Set `llm_provider` in `config.toml` to select a provider, then fill in the matching fields for that provider.
+
+```toml
+llm_provider = "openai"   # change to any value listed below
+```
+
+<Note>
+  Only the fields for your chosen provider need to be filled in. You can leave all other provider sections empty.
+</Note>
+
+---
+
+<AccordionGroup>
+
+  <Accordion title="OpenAI">
+    **`llm_provider = "openai"`**
+
+    Get your API key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). Check available models at [platform.openai.com/account/limits](https://platform.openai.com/account/limits).
+
+    ```toml
+    llm_provider = "openai"
+    openai_api_key = "sk-..."
+    openai_model_name = "gpt-4o-mini"
+
+    # Optional: set a custom base URL if using a proxy
+    # openai_base_url = "https://your-proxy.example.com/v1"
+    openai_base_url = ""
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `openai_api_key` | Yes | — |
+    | `openai_model_name` | Yes | `"gpt-4o-mini"` |
+    | `openai_base_url` | No | `https://api.openai.com/v1` |
+  </Accordion>
+
+  <Accordion title="Google Gemini">
+    **`llm_provider = "gemini"`**
+
+    Get your API key at [aistudio.google.com](https://aistudio.google.com).
+
+    ```toml
+    llm_provider = "gemini"
+    gemini_api_key = "AIza..."
+    gemini_model_name = "gemini-1.0-pro"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `gemini_api_key` | Yes | — |
+    | `gemini_model_name` | Yes | `"gemini-1.0-pro"` |
+
+    <Note>
+      Gemini is also used for TTS when you select a `gemini:` voice. The same `gemini_api_key` is shared between LLM and TTS calls.
+    </Note>
+  </Accordion>
+
+  <Accordion title="DeepSeek">
+    **`llm_provider = "deepseek"`**
+
+    Get your API key at [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys).
+
+    ```toml
+    llm_provider = "deepseek"
+    deepseek_api_key = "sk-..."
+    deepseek_model_name = "deepseek-chat"
+    deepseek_base_url = "https://api.deepseek.com"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `deepseek_api_key` | Yes | — |
+    | `deepseek_model_name` | Yes | `"deepseek-chat"` |
+    | `deepseek_base_url` | No | `https://api.deepseek.com` |
+  </Accordion>
+
+  <Accordion title="Qwen (Alibaba)">
+    **`llm_provider = "qwen"`**
+
+    Get your API key at [dashscope.console.aliyun.com/apiKey](https://dashscope.console.aliyun.com/apiKey). See model options in the [DashScope documentation](https://help.aliyun.com/zh/dashscope/developer-reference/model-introduction).
+
+    ```toml
+    llm_provider = "qwen"
+    qwen_api_key = "sk-..."
+    qwen_model_name = "qwen-max"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `qwen_api_key` | Yes | — |
+    | `qwen_model_name` | Yes | `"qwen-max"` |
+
+    <Note>
+      Qwen uses the `dashscope` Python SDK rather than the OpenAI client. Make sure `dashscope` is installed in your environment.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Moonshot">
+    **`llm_provider = "moonshot"`**
+
+    Get your API key at [platform.moonshot.cn/console/api-keys](https://platform.moonshot.cn/console/api-keys).
+
+    ```toml
+    llm_provider = "moonshot"
+    moonshot_api_key = "sk-..."
+    moonshot_model_name = "moonshot-v1-8k"
+    moonshot_base_url = "https://api.moonshot.cn/v1"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `moonshot_api_key` | Yes | — |
+    | `moonshot_model_name` | Yes | `"moonshot-v1-8k"` |
+    | `moonshot_base_url` | No | `https://api.moonshot.cn/v1` |
+  </Accordion>
+
+  <Accordion title="Azure OpenAI">
+    **`llm_provider = "azure"`**
+
+    Create a deployment in the [Azure AI Studio](https://learn.microsoft.com/en-us/azure/ai-services/openai/). Your `azure_base_url` is the endpoint shown in the Azure portal (e.g. `https://<resource>.openai.azure.com/`), and `azure_model_name` must match the **deployment name** you created.
+
+    ```toml
+    llm_provider = "azure"
+    azure_api_key = "..."
+    azure_base_url = "https://<resource>.openai.azure.com/"
+    azure_model_name = "gpt-35-turbo"        # your deployment name
+    azure_api_version = "2024-02-15-preview"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `azure_api_key` | Yes | — |
+    | `azure_base_url` | Yes | — |
+    | `azure_model_name` | Yes | `"gpt-35-turbo"` |
+    | `azure_api_version` | No | `"2024-02-15-preview"` |
+
+    <Warning>
+      `azure_model_name` must be the **deployment name** in your Azure workspace, not the model family name.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Ollama (local)">
+    **`llm_provider = "ollama"`**
+
+    [Ollama](https://ollama.com) runs models locally with no API key required. Start the Ollama server and pull a model before pointing MoneyPrinterTurbo at it.
+
+    ```bash
+    ollama pull llama3
+    ollama serve          # starts on http://localhost:11434 by default
+    ```
+
+    ```toml
+    llm_provider = "ollama"
+    ollama_model_name = "llama3"
+
+    # Only needed if Ollama is running on a different host or port
+    # ollama_base_url = "http://localhost:11434/v1"
+    ollama_base_url = ""
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `ollama_model_name` | Yes | — |
+    | `ollama_base_url` | No | `http://localhost:11434/v1` |
+
+    <Tip>
+      Browse available models at [ollama.com/library](https://ollama.com/library).
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Pollinations AI">
+    **`llm_provider = "pollinations"`**
+
+    [Pollinations](https://pollinations.ai) offers free public access without an account. An API key is optional and only needed for private or higher-rate access.
+
+    ```toml
+    llm_provider = "pollinations"
+    pollinations_model_name = "openai-fast"
+    pollinations_base_url = "https://pollinations.ai/api/v1"
+
+    # Leave empty for public (free) access
+    pollinations_api_key = ""
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `pollinations_model_name` | No | `"openai-fast"` |
+    | `pollinations_base_url` | No | `https://pollinations.ai/api/v1` |
+    | `pollinations_api_key` | No | — |
+  </Accordion>
+
+  <Accordion title="ModelScope">
+    **`llm_provider = "modelscope"`**
+
+    Get your API key at [modelscope.cn](https://modelscope.cn/docs/model-service/API-Inference/intro). You must bind an Alibaba Cloud account before the API key activates.
+
+    ```toml
+    llm_provider = "modelscope"
+    modelscope_api_key = "..."
+    modelscope_model_name = "Qwen/Qwen3-32B"
+    modelscope_base_url = "https://api-inference.modelscope.cn/v1/"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `modelscope_api_key` | Yes | — |
+    | `modelscope_model_name` | Yes | `"Qwen/Qwen3-32B"` |
+    | `modelscope_base_url` | No | `https://api-inference.modelscope.cn/v1/` |
+
+    <Note>
+      ModelScope uses streaming responses internally. The `enable_thinking` parameter is set to `false` automatically.
+    </Note>
+  </Accordion>
+
+  <Accordion title="OneAPI">
+    **`llm_provider = "oneapi"`**
+
+    [OneAPI](https://github.com/songquanpeng/one-api) is a self-hosted OpenAI-compatible gateway that aggregates multiple providers under one endpoint.
+
+    ```toml
+    llm_provider = "oneapi"
+    oneapi_api_key = "..."
+    oneapi_base_url = "http://your-oneapi-host/v1"
+    oneapi_model_name = "gpt-4o"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `oneapi_api_key` | Yes | — |
+    | `oneapi_base_url` | Yes | — |
+    | `oneapi_model_name` | Yes | — |
+  </Accordion>
+
+  <Accordion title="g4f (gpt4free)">
+    **`llm_provider = "g4f"`**
+
+    [gpt4free](https://github.com/xtekky/gpt4free) provides free, unofficial access to several LLMs. No API key is needed, but availability is not guaranteed.
+
+    ```toml
+    llm_provider = "g4f"
+    g4f_model_name = "gpt-3.5-turbo"
+    ```
+
+    | Key | Required | Default |
+    |---|---|---|
+    | `g4f_model_name` | No | `"gpt-3.5-turbo"` |
+
+    <Warning>
+      g4f relies on unofficial, reverse-engineered APIs. Availability and reliability may vary. Use it for testing only.
+    </Warning>
+
+    See the [gpt4free model list](https://github.com/xtekky/gpt4free/blob/main/g4f/models.py) for supported values.
+  </Accordion>
+
+</AccordionGroup>
+
+---
+
+## Choosing a provider
+
+| Provider | Cost | Quality | Setup effort |
+|---|---|---|---|
+| OpenAI | Paid | High | Low |
+| Gemini | Free tier available | High | Low |
+| DeepSeek | Low cost | High | Low |
+| Ollama | Free (local GPU/CPU) | Depends on model | Medium |
+| Pollinations | Free | Moderate | None |
+| g4f | Free | Variable | None |
+
+<Tip>
+  For production use, OpenAI (`gpt-4o-mini`) and DeepSeek (`deepseek-chat`) offer a good balance of quality and cost. For local, offline use, Ollama with a capable model (e.g. `llama3`) is the best option.
+</Tip>

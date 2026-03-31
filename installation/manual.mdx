@@ -1,0 +1,229 @@
+---
+title: 'Manual installation'
+description: 'Set up MoneyPrinterTurbo directly on your machine with a Python virtual environment.'
+keywords: ['manual', 'installation', 'python', 'conda', 'venv', 'imagemagick', 'ffmpeg']
+---
+
+Manual installation gives you full control over the Python environment and is a good choice when Docker is not available, or when you want to develop or modify the project locally.
+
+**System requirements:** Minimum 4 CPU cores, 4 GB RAM. A GPU is not required. Windows 10+, macOS 11+, or a modern Linux distribution.
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/harry0703/MoneyPrinterTurbo.git
+    cd MoneyPrinterTurbo
+    ```
+  </Step>
+
+  <Step title="Create a Python virtual environment">
+    Python **3.11** is recommended to match the Docker image and ensure all dependencies resolve correctly.
+
+    <CodeGroup>
+
+    ```bash conda
+    conda create -n MoneyPrinterTurbo python=3.11
+    conda activate MoneyPrinterTurbo
+    ```
+
+    ```bash venv (macOS/Linux)
+    python3.11 -m venv venv
+    source venv/bin/activate
+    ```
+
+    ```bash venv (Windows)
+    python -m venv venv
+    venv\Scripts\activate
+    ```
+
+    </CodeGroup>
+  </Step>
+
+  <Step title="Install Python dependencies">
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+    This installs all required packages:
+
+    ```text
+    moviepy==2.1.2
+    streamlit==1.45.0
+    edge_tts==6.1.19
+    fastapi==0.115.6
+    uvicorn==0.32.1
+    openai==1.56.1
+    faster-whisper==1.1.0
+    loguru==0.7.3
+    google.generativeai==0.8.3
+    dashscope==1.20.14
+    g4f==0.5.2.2
+    azure-cognitiveservices-speech==1.41.1
+    redis==5.2.0
+    python-multipart==0.0.19
+    pyyaml
+    requests>=2.31.0
+    ```
+  </Step>
+
+  <Step title="Install ImageMagick">
+    ImageMagick is **required** for subtitle rendering. Without it, video generation will fail.
+
+    <Tabs>
+      <Tab title="Windows">
+        1. Download the static library installer from [imagemagick.org/script/download.php](https://imagemagick.org/script/download.php). Select the Windows version labeled **static**, for example: `ImageMagick-7.1.1-32-Q16-x64-static.exe`.
+        2. Run the installer. Do **not** change the default installation path, and avoid paths containing Chinese characters.
+        3. Open `config.toml` and set `imagemagick_path` to the actual path of the `magick.exe` binary:
+
+        ```toml
+        [app]
+        imagemagick_path = "C:\\Program Files\\ImageMagick-7.1.1-Q16-HDRI\\magick.exe"
+        ```
+
+        <Warning>
+          Use double backslashes (`\\`) for Windows paths in TOML files.
+        </Warning>
+      </Tab>
+      <Tab title="macOS">
+        ```bash
+        brew install imagemagick
+        ```
+      </Tab>
+      <Tab title="Ubuntu / Debian">
+        ```bash
+        sudo apt-get update
+        sudo apt-get install imagemagick
+        ```
+
+        If you encounter a security policy error like `ImageMagick's security policy prevents operations related to temporary file @/tmp/...`, edit `/etc/ImageMagick-6/policy.xml` and change:
+
+        ```xml
+        <policy domain="path" rights="none" pattern="@*"/>
+        ```
+
+        to:
+
+        ```xml
+        <policy domain="path" rights="read|write" pattern="@*"/>
+        ```
+      </Tab>
+      <Tab title="CentOS / RHEL">
+        ```bash
+        sudo yum install ImageMagick
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Configure the application">
+    Copy the example configuration and fill in your API keys:
+
+    ```bash
+    cp config.example.toml config.toml
+    ```
+
+    Open `config.toml` and set at minimum:
+
+    ```toml
+    [app]
+    # Get a free key at https://www.pexels.com/api/
+    pexels_api_keys = ["your_pexels_api_key"]
+
+    # LLM provider: "openai", "moonshot", "azure", "ollama", "deepseek", etc.
+    llm_provider = "openai"
+    openai_api_key = "sk-..."
+    openai_model_name = "gpt-4o-mini"
+    ```
+
+    <Tip>
+      MoneyPrinterTurbo supports many LLM providers. Set `llm_provider` to the provider you want to use and fill in that provider's section in `config.toml`.
+    </Tip>
+  </Step>
+
+  <Step title="Start the Web UI">
+    Run the following command from the **root directory** of the project:
+
+    <Tabs>
+      <Tab title="Windows">
+        Double-click `webui.bat`, or run it from the command prompt:
+
+        ```bat
+        webui.bat
+        ```
+
+        The script sets `PYTHONPATH` automatically and launches Streamlit. Your browser should open automatically.
+      </Tab>
+      <Tab title="macOS / Linux">
+        ```bash
+        sh webui.sh
+        ```
+
+        Your browser will open automatically to the Web UI.
+      </Tab>
+    </Tabs>
+
+    The Web UI runs at **http://localhost:8501**.
+
+    <Note>
+      If you need to download the Whisper model and HuggingFace is not accessible in your region, uncomment the mirror line in `webui.sh` before launching:
+
+      ```bash
+      export HF_ENDPOINT=https://hf-mirror.com
+      ```
+    </Note>
+  </Step>
+
+  <Step title="Start the API server (optional)">
+    The API server is separate from the Web UI and exposes a REST interface for programmatic use.
+
+    ```bash
+    python main.py
+    ```
+
+    Once running, API documentation is available at:
+
+    | Interface | URL |
+    |-----------|-----|
+    | Swagger UI | http://127.0.0.1:8080/docs |
+    | ReDoc | http://127.0.0.1:8080/redoc |
+  </Step>
+</Steps>
+
+## ffmpeg
+
+ffmpeg is required for video processing. In most environments it is downloaded automatically by the `moviepy` package at runtime.
+
+If automatic download fails, you will see an error like:
+
+```
+RuntimeError: No ffmpeg exe could be found.
+Install ffmpeg on your system, or set the IMAGEIO_FFMPEG_EXE environment variable.
+```
+
+To resolve this, download a pre-built binary from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/), extract it, and set the path in `config.toml`:
+
+```toml
+[app]
+# Windows example — use double backslashes
+ffmpeg_path = "C:\\Users\\you\\Downloads\\ffmpeg.exe"
+
+# macOS/Linux example
+# ffmpeg_path = "/usr/local/bin/ffmpeg"
+```
+
+## Subtitle generation modes
+
+The `subtitle_provider` setting in `config.toml` controls how subtitles are generated:
+
+| Mode | Speed | Quality | Notes |
+|------|-------|---------|-------|
+| `edge` | Fast | Good | No extra setup required. Recommended default. |
+| `whisper` | Slow | More accurate | Downloads a ~3 GB model from HuggingFace on first use. |
+
+Leave `subtitle_provider` blank to disable subtitle generation entirely.
+
+<Warning>
+  Whisper mode requires a reliable internet connection on first run to download the `whisper-large-v3` model (~3 GB). If you are in a region where HuggingFace is blocked, download the model manually and place it at `./models/whisper-large-v3/`.
+</Warning>

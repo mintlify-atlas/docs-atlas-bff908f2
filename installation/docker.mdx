@@ -1,0 +1,161 @@
+---
+title: 'Docker deployment'
+description: 'Deploy MoneyPrinterTurbo using Docker Compose — the recommended installation method for all platforms.'
+keywords: ['docker', 'docker-compose', 'deployment', 'installation', 'container']
+---
+
+Docker is the recommended way to run MoneyPrinterTurbo. It handles all system dependencies — including ImageMagick and ffmpeg — automatically, and works consistently across Windows, macOS, and Linux.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Docker Desktop** — [Download from docker.com](https://www.docker.com/products/docker-desktop/)
+- **Git** — needed to clone the repository
+
+<Note>
+  **Windows users:** Docker Desktop on Windows requires WSL2 (Windows Subsystem for Linux 2). Follow Microsoft's setup guides before installing Docker:
+  1. [Install WSL2](https://learn.microsoft.com/en-us/windows/wsl/install)
+  2. [Use WSL2 with Docker containers](https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-containers)
+</Note>
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/harry0703/MoneyPrinterTurbo.git
+    cd MoneyPrinterTurbo
+    ```
+  </Step>
+
+  <Step title="Copy the configuration file">
+    ```bash
+    cp config.example.toml config.toml
+    ```
+
+    This creates your local configuration file. You must edit it before starting the container — the app will not work without valid API keys.
+  </Step>
+
+  <Step title="Edit config.toml with your API keys">
+    Open `config.toml` in a text editor and fill in at minimum:
+
+    ```toml
+    [app]
+    # Video material source — get a free key at https://www.pexels.com/api/
+    pexels_api_keys = ["your_pexels_api_key"]
+
+    # Which LLM provider to use (e.g. "openai", "moonshot", "azure", "ollama")
+    llm_provider = "openai"
+    openai_api_key = "sk-..."
+    openai_model_name = "gpt-4o-mini"
+    ```
+
+    <Tip>
+      MoneyPrinterTurbo supports many LLM providers: OpenAI, Moonshot, Azure, gpt4free, Qwen, Google Gemini, Ollama, DeepSeek, ERNIE, Pollinations, ModelScope, and more. Set `llm_provider` to match the provider whose API key you have, then fill in that provider's section in `config.toml`.
+    </Tip>
+  </Step>
+
+  <Step title="Start the containers">
+    ```bash
+    docker-compose up
+    ```
+
+    This builds and starts two containers: one for the Web UI (port 8501) and one for the API server (port 8080). The first run takes several minutes while the image is built and Python dependencies are installed.
+
+    <Note>
+      Newer versions of Docker ship with Compose as a built-in plugin. If `docker-compose` is not found, use the alternative syntax instead:
+
+      ```bash
+      docker compose up
+      ```
+    </Note>
+  </Step>
+
+  <Step title="Access the application">
+    Once the containers are running, open your browser:
+
+    | Interface | URL |
+    |-----------|-----|
+    | Web UI | http://localhost:8501 |
+    | API docs (Swagger) | http://localhost:8080/docs |
+    | API docs (ReDoc) | http://localhost:8080/redoc |
+  </Step>
+</Steps>
+
+## docker-compose.yml reference
+
+The project's `docker-compose.yml` defines two services that build from the same `Dockerfile`:
+
+```yaml
+x-common-volumes: &common-volumes
+  - ./:/MoneyPrinterTurbo
+
+services:
+  webui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "moneyprinterturbo-webui"
+    ports:
+      - "8501:8501"
+    command: ["streamlit", "run", "./webui/Main.py", "--browser.serverAddress=127.0.0.1", "--server.enableCORS=True", "--browser.gatherUsageStats=False"]
+    volumes: *common-volumes
+    restart: always
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "moneyprinterturbo-api"
+    ports:
+      - "8080:8080"
+    command: ["python3", "main.py"]
+    volumes: *common-volumes
+    restart: always
+```
+
+Both services mount the current directory into the container, so changes to `config.toml` and any generated content in `storage/` are immediately reflected on the host without rebuilding.
+
+## Updating to the latest version
+
+To pull the latest changes and restart the containers:
+
+```bash
+git pull
+docker-compose down
+docker-compose up --build
+```
+
+The `--build` flag forces Docker to rebuild the image with any updated dependencies.
+
+<Warning>
+  If you have made local changes to source files (not just `config.toml`), use `git stash` before pulling to avoid merge conflicts:
+
+  ```bash
+  git stash
+  git pull
+  git stash pop
+  docker-compose down
+  docker-compose up --build
+  ```
+</Warning>
+
+## Running in detached mode
+
+To run the containers in the background so they persist after closing the terminal:
+
+```bash
+docker-compose up -d
+```
+
+To view logs from a detached deployment:
+
+```bash
+docker-compose logs -f
+```
+
+To stop detached containers:
+
+```bash
+docker-compose down
+```

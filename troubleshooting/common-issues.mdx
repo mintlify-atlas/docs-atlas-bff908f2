@@ -1,0 +1,162 @@
+---
+title: "Common Issues"
+description: "Solutions to the most frequently encountered errors in MoneyPrinterTurbo."
+---
+
+<AccordionGroup>
+  <Accordion title="RuntimeError: No ffmpeg exe could be found">
+    **Full error:**
+    ```
+    RuntimeError: No ffmpeg exe could be found.
+    Install ffmpeg on your system, or set the IMAGEIO_FFMPEG_EXE environment variable.
+    ```
+
+    ffmpeg is normally downloaded automatically. If your environment blocks automatic downloads, install it manually:
+
+    <Steps>
+      <Step title="Download ffmpeg">
+        Download a build from [https://www.gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/) and extract it.
+      </Step>
+      <Step title="Set the path in config.toml">
+        ```toml config.toml
+        [app]
+        # Windows example — note double backslashes
+        ffmpeg_path = "C:\\Users\\yourname\\Downloads\\ffmpeg.exe"
+        ```
+      </Step>
+      <Step title="Restart the application">
+        Restart the Web UI or API server for the change to take effect.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="ImageMagick is not installed on your computer">
+    ImageMagick is required for subtitle rendering. Install it for your operating system:
+
+    <Tabs>
+      <Tab title="Windows">
+        1. Download the static library build from [ImageMagick downloads](https://imagemagick.org/archive/binaries/ImageMagick-7.1.1-30-Q16-x64-static.exe)
+        2. Run the installer — **do not install to a path containing Chinese characters**
+        3. Set the path in `config.toml`:
+
+        ```toml config.toml
+        [app]
+        imagemagick_path = "C:\\Program Files (x86)\\ImageMagick-7.1.1-Q16\\magick.exe"
+        ```
+      </Tab>
+      <Tab title="macOS">
+        ```bash
+        brew install imagemagick
+        ```
+      </Tab>
+      <Tab title="Ubuntu / Debian">
+        ```bash
+        sudo apt-get install imagemagick
+        ```
+      </Tab>
+      <Tab title="CentOS / RHEL">
+        ```bash
+        sudo yum install ImageMagick
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+
+  <Accordion title="ImageMagick security policy blocks temporary file operations">
+    **Full error:**
+    ```
+    ImageMagick's security policy prevents operations related to temporary file @/tmp/tmpur5hyyto.txt
+    ```
+
+    ImageMagick's default security policy on some Linux distributions restricts file operations. Fix it by editing the policy:
+
+    <Steps>
+      <Step title="Find policy.xml">
+        The file is usually at `/etc/ImageMagick-6/policy.xml` or `/etc/ImageMagick-7/policy.xml`.
+      </Step>
+      <Step title="Edit the file pattern entry">
+        Find the line containing `pattern="@"` and change `rights="none"` to `rights="read|write"`:
+
+        ```xml
+        <!-- Before -->
+        <policy domain="path" rights="none" pattern="@*"/>
+
+        <!-- After -->
+        <policy domain="path" rights="read|write" pattern="@*"/>
+        ```
+      </Step>
+      <Step title="Save and restart">
+        Save the file and restart MoneyPrinterTurbo.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="OSError: [Errno 24] Too many open files">
+    This is a system-level file descriptor limit being hit during video processing.
+
+    Check your current limit:
+    ```bash
+    ulimit -n
+    ```
+
+    If it is low (e.g. 1024), increase it for the current session:
+    ```bash
+    ulimit -n 10240
+    ```
+
+    To make this permanent on Linux, add to `/etc/security/limits.conf`:
+    ```
+    * soft nofile 10240
+    * hard nofile 10240
+    ```
+  </Accordion>
+
+  <Accordion title="Whisper model download failed">
+    **Possible errors:**
+    ```
+    LocalEntryNotFoundError: Cannot find an appropriate cached snapshot folder
+    ```
+    ```
+    An error occurred while synchronizing the model Systran/faster-whisper-large-v3
+    ```
+
+    The Whisper model (~3 GB) must be downloaded from HuggingFace, which may be blocked in some regions. Download it manually and place it in the correct location:
+
+    <Steps>
+      <Step title="Download the model">
+        Download `whisper-large-v3` from an alternative source (see the README for Baidu Netdisk / Quark Netdisk links) and extract the archive.
+      </Step>
+      <Step title="Place in the models directory">
+        Move the extracted folder so the structure looks like:
+
+        ```
+        MoneyPrinterTurbo/
+          models/
+            whisper-large-v3/
+              config.json
+              model.bin
+              preprocessor_config.json
+              tokenizer.json
+              vocabulary.json
+        ```
+      </Step>
+      <Step title="Restart and retry">
+        Restart MoneyPrinterTurbo. It will detect the local model and skip the download.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Videos generating with no subtitles">
+    Check the following:
+
+    1. **`subtitle_provider` is set** — an empty string disables subtitles:
+       ```toml config.toml
+       [app]
+       subtitle_provider = "edge"   # or "whisper"
+       ```
+
+    2. **`subtitle_enabled` is `true`** in your API request or Web UI settings.
+
+    3. **ImageMagick is installed** — subtitle rendering depends on ImageMagick. See the [ImageMagick issue](#imagemagick-is-not-installed-on-your-computer) above.
+  </Accordion>
+</AccordionGroup>

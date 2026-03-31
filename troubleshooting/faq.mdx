@@ -1,0 +1,95 @@
+---
+title: "FAQ"
+description: "Frequently asked questions about MoneyPrinterTurbo."
+---
+
+<AccordionGroup>
+  <Accordion title="Do I need a GPU?">
+    No. MoneyPrinterTurbo runs entirely on CPU. The minimum recommended spec is 4 CPU cores and 4 GB of RAM.
+
+    A GPU is optional and only helps if you use the `whisper` subtitle engine with `device = "cuda"` in `config.toml`. For the `edge` subtitle engine and all other features, a GPU provides no benefit.
+  </Accordion>
+
+  <Accordion title="Which LLM provider should I start with?">
+    **OpenAI with `gpt-4o-mini`** is the recommended starting point — it's fast, affordable, and well-tested with this project.
+
+    For free alternatives:
+    - **Ollama** — run any open-source model locally, no API key needed
+    - **g4f (gpt4free)** — free, no API key, but reliability can vary
+    - **Pollinations** — free public access, no API key required
+
+    Set `llm_provider` in `config.toml` to switch providers. See [LLM Providers](/configuration/llm-providers) for full setup instructions.
+  </Accordion>
+
+  <Accordion title="How do I get a free Pexels API key?">
+    Register at [https://www.pexels.com/api/](https://www.pexels.com/api/). The Pexels API is free for most use cases.
+
+    You can add multiple keys to avoid rate limits:
+    ```toml config.toml
+    [app]
+    pexels_api_keys = ["key-one", "key-two"]
+    ```
+
+    Pixabay also offers a free API at [https://pixabay.com/api/docs/](https://pixabay.com/api/docs/).
+  </Accordion>
+
+  <Accordion title="Can I use my own video footage instead of stock footage?">
+    Yes. Set `video_source = "local"` and place your video files in the local materials storage directory, or upload them via the API:
+
+    ```bash
+    curl -X POST http://localhost:8080/api/v1/video_materials \
+      -F "file=@/path/to/my-clip.mp4"
+    ```
+
+    Supported formats: `mp4`, `mov`, `avi`, `flv`, `mkv`, `jpg`, `jpeg`, `png`.
+  </Accordion>
+
+  <Accordion title="Can I write my own script instead of using AI generation?">
+    Yes. Provide `video_script` in your API request or paste it directly into the Web UI script field. When `video_script` is non-empty, the LLM generation step is skipped entirely.
+
+    ```json
+    {
+      "video_subject": "morning exercise",
+      "video_script": "Starting your day with exercise boosts energy and focus..."
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="What is the difference between edge and whisper subtitle modes?">
+    | | `edge` | `whisper` |
+    |---|---|---|
+    | Speed | Fast | Slow |
+    | Setup | None | Download ~3 GB model |
+    | Timing source | Edge TTS timing data | Audio transcription |
+    | Accuracy | Good | Higher |
+
+    Use `edge` by default. Switch to `whisper` only if subtitle timing is noticeably off.
+  </Accordion>
+
+  <Accordion title="Can I generate videos in languages other than English and Chinese?">
+    Yes. Set `video_language` in your request to the desired language code (e.g. `"fr"`, `"de"`, `"ja"`), or leave it empty for auto-detection based on your script content. The LLM will generate the script in that language, and a matching TTS voice should be selected.
+  </Accordion>
+
+  <Accordion title="How do I use the REST API instead of the Web UI?">
+    Start the API server:
+
+    ```bash
+    python main.py
+    ```
+
+    Then open [http://127.0.0.1:8080/docs](http://127.0.0.1:8080/docs) for the interactive Swagger UI, or see the [API Reference](/api/overview) in these docs.
+  </Accordion>
+
+  <Accordion title="How do I deploy behind a reverse proxy or custom domain?">
+    Set the `endpoint` field in `config.toml` to your public domain. This ensures video download URLs in API responses use the correct base URL instead of `localhost`:
+
+    ```toml config.toml
+    [app]
+    endpoint = "https://yourdomain.com"
+    ```
+  </Accordion>
+
+  <Accordion title="What output video format is produced?">
+    All generated videos are output as `.mp4` files. Input materials can be `mp4`, `mov`, `avi`, `flv`, `mkv`, `jpg`, `jpeg`, or `png`.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,109 @@
+---
+title: "Introduction"
+description: "MoneyPrinterTurbo is an open-source AI platform that generates complete, high-definition short videos from a single topic or keyword."
+---
+
+## What is MoneyPrinterTurbo?
+
+MoneyPrinterTurbo automates the entire short video production pipeline. Provide a topic — such as "benefits of morning exercise" — and the platform writes the script, sources royalty-free footage, synthesizes a voiceover, generates subtitles, and adds background music, outputting a finished MP4 ready to publish.
+
+The platform exposes two interfaces: a **Web UI** built with Streamlit for no-code use, and a **REST API** built with FastAPI for programmatic access. Both support the same full feature set.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get your first video generated in minutes
+  </Card>
+  <Card title="Installation" icon="server" href="/installation/docker">
+    Deploy with Docker or set up manually
+  </Card>
+</CardGroup>
+
+## System requirements
+
+| Requirement | Minimum |
+|-------------|---------|
+| CPU cores   | 4       |
+| RAM         | 4 GB    |
+| OS          | Windows 10 / macOS 11.0 or later |
+| GPU         | Not required |
+
+## Supported video formats
+
+| Aspect ratio | Resolution  | Use case                              |
+|-------------|-------------|---------------------------------------|
+| Portrait 9:16  | 1080 × 1920 | TikTok, Instagram Reels, YouTube Shorts |
+| Landscape 16:9 | 1920 × 1080 | YouTube, standard video platforms       |
+| Square 1:1     | 1080 × 1080 | Instagram feed, Facebook               |
+
+## Access modes
+
+**Web UI** — Streamlit interface available at `http://localhost:8501`. No coding required.
+
+**REST API** — FastAPI service available at `http://localhost:8080`. Interactive API documentation is at `http://localhost:8080/docs`.
+
+## Video material sources
+
+MoneyPrinterTurbo fetches royalty-free footage automatically from:
+
+- **Pexels** — free API key required ([pexels.com/api](https://www.pexels.com/api/))
+- **Pixabay** — free API key required ([pixabay.com/api/docs](https://pixabay.com/api/docs/))
+- **Local files** — upload your own MP4, MOV, AVI, MKV, JPG, or PNG files
+
+## Supported LLM providers
+
+MoneyPrinterTurbo uses a large language model to generate the video script and search keywords. It supports a wide range of providers so you can use whichever you already have access to.
+
+<CardGroup cols={3}>
+  <Card title="OpenAI" icon="brain">
+    GPT-4o, GPT-4o-mini, and other OpenAI models
+  </Card>
+  <Card title="Gemini" icon="google">
+    Google Gemini models via the Gemini API
+  </Card>
+  <Card title="DeepSeek" icon="bolt">
+    DeepSeek Chat models
+  </Card>
+  <Card title="Qwen" icon="cloud">
+    Alibaba Tongyi Qwen models
+  </Card>
+  <Card title="Moonshot" icon="moon">
+    Moonshot AI (Kimi) models
+  </Card>
+  <Card title="Azure OpenAI" icon="microsoft">
+    OpenAI models hosted on Azure
+  </Card>
+  <Card title="Ollama" icon="box">
+    Run any model locally with Ollama
+  </Card>
+  <Card title="ERNIE" icon="baidu">
+    Baidu ERNIE / Wenxin Yiyan
+  </Card>
+  <Card title="ModelScope" icon="cloud">
+    ModelScope inference API (e.g. Qwen3-32B)
+  </Card>
+  <Card title="gpt4free" icon="github">
+    Free GPT access via the gpt4free project
+  </Card>
+  <Card title="one-api" icon="link">
+    Unified proxy for multiple LLM backends
+  </Card>
+  <Card title="Pollinations" icon="leaf">
+    Pollinations AI — public access, no key required
+  </Card>
+</CardGroup>
+
+## Key features
+
+- AI-generated video scripts from any topic, or bring your own custom script
+- Batch video generation — create multiple variants at once and choose the best
+- Multiple voice synthesis engines: Edge TTS, Azure Speech (V2 multilingual), SiliconFlow, Google Gemini TTS
+- Automatic subtitle generation via Edge TTS (fast) or Whisper (high quality)
+- Configurable subtitle font, size, color, position, and stroke
+- Background music from a built-in library or your own files, with volume control
+- Adjustable clip duration and video concat mode (sequential or random)
+- Video transition effects: fade in/out, slide in/out
+- Supports video copy in Chinese and English
+
+## License
+
+MoneyPrinterTurbo is released under the [MIT License](https://github.com/harry0703/MoneyPrinterTurbo/blob/main/LICENSE).

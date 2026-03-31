@@ -1,0 +1,64 @@
+---
+title: "API Overview"
+description: "The MoneyPrinterTurbo REST API lets you generate videos, manage tasks, and upload media programmatically."
+---
+
+## Base URL
+
+```
+http://localhost:8080
+```
+
+All endpoints are prefixed with `/api/v1/`. You can change the host by setting `endpoint` in `config.toml`.
+
+## Starting the API server
+
+```bash
+python main.py
+```
+
+Interactive documentation is available at:
+- **Swagger UI:** [http://localhost:8080/docs](http://localhost:8080/docs)
+- **ReDoc:** [http://localhost:8080/redoc](http://localhost:8080/redoc)
+
+## Response format
+
+Every endpoint returns a JSON envelope:
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": { ... }
+}
+```
+
+Errors return a non-200 `status` with a descriptive `message`.
+
+## Async task model
+
+Video generation is asynchronous. Requests to generation endpoints return a `task_id` immediately. Poll `GET /api/v1/tasks/{task_id}` to track progress.
+
+```
+POST /api/v1/videos  →  { task_id: "abc123" }
+GET  /api/v1/tasks/abc123  →  { state: 1, progress: 100, videos: [...] }
+```
+
+Task states: `4` = processing, `1` = success, `-1` = failed.
+
+## Endpoints
+
+<CardGroup cols={2}>
+  <Card title="Video Generation" icon="video" href="/api/videos">
+    Generate full videos, subtitles only, or audio only
+  </Card>
+  <Card title="Task Management" icon="list-check" href="/api/tasks">
+    Query, list, and delete generation tasks
+  </Card>
+  <Card title="Scripts & Terms" icon="wand-magic-sparkles" href="/api/scripts-terms">
+    Generate scripts and search terms via LLM
+  </Card>
+  <Card title="Media Management" icon="folder-open" href="/api/media">
+    Upload and list background music and video materials
+  </Card>
+</CardGroup>

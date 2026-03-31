@@ -1,80 +1,148 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Generate your first AI-powered short video in four steps."
 ---
 
-## Get started in three steps
+<Note>
+  You need at least one LLM provider API key (e.g. OpenAI) and a video source API key (e.g. Pexels) before generating your first video. Both services offer free tiers.
+</Note>
 
-Get your documentation site running locally and make your first customization.
+<Steps>
 
-### Step 1: Set up your local environment
+<Step title="Choose your deployment method">
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Pick the method that fits your environment. Docker is recommended because it bundles all dependencies automatically.
 
-### Step 2: Deploy your changes
+<CardGroup cols={3}>
+  <Card title="Docker" icon="docker" href="/installation/docker">
+    Recommended. No Python setup required.
+  </Card>
+  <Card title="Manual Python" icon="python" href="/installation/manual">
+    Full control over the environment.
+  </Card>
+  <Card title="Google Colab" icon="google">
+    Try it instantly without any local setup. [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/harry0703/MoneyPrinterTurbo/blob/main/docs/MoneyPrinterTurbo.ipynb)
+  </Card>
+</CardGroup>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+</Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Step title="Configure the application">
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Copy `config.example.toml` to `config.toml` in the project root, then fill in the minimum required values:
 
-### Step 3: Go live
+```toml
+[app]
+video_source = "pexels"
+pexels_api_keys = ["your-pexels-api-key"]
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+llm_provider = "openai"
+openai_api_key = "your-openai-api-key"
+openai_model_name = "gpt-4o-mini"
+
+subtitle_provider = "edge"
+```
+
+<Tip>
+  Get a free Pexels API key at [pexels.com/api](https://www.pexels.com/api/). Registration takes under a minute and the key is free for all use cases.
+</Tip>
+
+**Configuration notes:**
+
+- `video_source` — set to `"pexels"`, `"pixabay"`, or `"local"`. Each source requires its own API key.
+- `llm_provider` — set to any supported provider (e.g. `"openai"`, `"deepseek"`, `"gemini"`). Add the matching `*_api_key` field.
+- `subtitle_provider` — `"edge"` is faster and works without any additional downloads. Use `"whisper"` for higher accuracy (requires a ~3 GB model download).
+- Leave `subtitle_provider` empty to skip subtitle generation entirely.
+
+<Warning>
+  Never commit `config.toml` to version control — it contains your API keys.
+</Warning>
+
+</Step>
+
+<Step title="Start the application">
+
+<Tabs>
+  <Tab title="Docker">
+
+Make sure [Docker Desktop](https://www.docker.com/products/docker-desktop/) is installed, then run:
+
+```bash
+cd MoneyPrinterTurbo
+docker-compose up
+```
+
+<Note>
+  On newer Docker versions the command is `docker compose up` (without the hyphen).
+</Note>
+
+  </Tab>
+  <Tab title="Manual (Windows)">
+
+From the project root directory, double-click or run:
+
+```bat
+webui.bat
+```
+
+  </Tab>
+  <Tab title="Manual (macOS / Linux)">
+
+From the project root directory, run:
+
+```bash
+sh webui.sh
+```
+
+  </Tab>
+</Tabs>
+
+Once started:
+
+- **Web UI** → [http://localhost:8501](http://localhost:8501)
+- **API docs** → [http://localhost:8080/docs](http://localhost:8080/docs)
+
+The browser opens automatically after launch. If it shows a blank page, use Chrome or Edge.
+
+</Step>
+
+<Step title="Generate your first video">
+
+Open the Web UI at [http://localhost:8501](http://localhost:8501) and follow these steps:
+
+1. **Enter a video topic** in the "Video Subject" field, for example: `benefits of morning exercise`
+2. **Select the video aspect ratio** from the "Video Ratio" dropdown:
+   - **Portrait (9:16)** — for TikTok, Instagram Reels, YouTube Shorts
+   - **Landscape (16:9)** — for YouTube or standard video players
+3. **Choose a voice** from the "Speech Synthesis" dropdown. You can click **Play Voice** to preview before generating.
+4. Optionally adjust clip duration, number of videos to generate simultaneously, subtitle settings, and background music.
+5. Click the **Generate Video** button at the bottom of the page.
+
+MoneyPrinterTurbo will generate the script, fetch matching footage, synthesize the voiceover, add subtitles, and assemble the final video. Progress is shown in the log panel.
+
+When generation completes, the video player appears on the page. You can also find the output MP4 file in `storage/tasks/<task-id>/` within the project directory.
+
+<Tip>
+  Generate 2–3 variants at once (set "Number of Videos Generated Simultaneously" to 2 or 3) and pick the one with the best footage matches.
+</Tip>
+
+</Step>
+
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Docker installation" icon="docker" href="/installation/docker">
+    Full Docker setup guide with environment variables and troubleshooting
+  </Card>
+  <Card title="Manual installation" icon="terminal" href="/installation/manual">
+    Python virtual environment setup, ImageMagick, and FFmpeg configuration
+  </Card>
+  <Card title="LLM providers" icon="brain" href="/configuration/llm-providers">
+    Configure OpenAI, Gemini, DeepSeek, Ollama, and other providers
+  </Card>
+  <Card title="Video sources" icon="film" href="/configuration/video-sources">
+    Set up Pexels, Pixabay, or use your own local footage
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

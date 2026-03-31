@@ -1,0 +1,102 @@
+{
+  "projectType": "saas",
+  "projectName": "MoneyPrinterTurbo",
+  "projectDescription": "An AI-powered platform that automatically generates high-definition short videos from a topic or keyword, complete with scripts, subtitles, voice synthesis, background music, and royalty-free footage.",
+  "theme": "almond",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation/docker",
+              "installation/manual"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/llm-providers",
+              "configuration/video-sources",
+              "configuration/voice-subtitle"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/video-generation",
+              "features/voice-synthesis",
+              "features/subtitles",
+              "features/background-music",
+              "features/batch-generation"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "troubleshooting/common-issues",
+              "troubleshooting/faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/videos",
+              "api/tasks",
+              "api/scripts-terms",
+              "api/media"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "One-click AI short video generation from a topic or keyword",
+    "AI script writing via OpenAI, Gemini, DeepSeek, Qwen, Ollama, and more",
+    "Multi-voice TTS synthesis with real-time preview (Edge TTS, Azure, SiliconFlow)",
+    "Automatic subtitle generation via Edge or Whisper",
+    "Royalty-free video materials from Pexels and Pixabay",
+    "Support for portrait 9:16, landscape 16:9, and square 1:1 resolutions",
+    "Batch video generation for selecting the best result",
+    "Background music with adjustable volume",
+    "Web UI (Streamlit) and REST API (FastAPI)",
+    "Docker deployment support"
+  ],
+  "publicApiSurface": [
+    "POST /api/v1/videos — Generate a short video",
+    "POST /api/v1/subtitle — Generate subtitle only",
+    "POST /api/v1/audio — Generate audio only",
+    "GET /api/v1/tasks — List all tasks",
+    "GET /api/v1/tasks/{task_id} — Query task status",
+    "DELETE /api/v1/tasks/{task_id} — Delete a task",
+    "POST /api/v1/scripts — Generate a video script via LLM",
+    "POST /api/v1/terms — Generate search terms from a script",
+    "GET /api/v1/musics — List local BGM files",
+    "POST /api/v1/musics — Upload a BGM file",
+    "GET /api/v1/video_materials — List local video materials",
+    "POST /api/v1/video_materials — Upload a video material file",
+    "GET /api/v1/stream/{file_path} — Stream a generated video",
+    "GET /api/v1/download/{file_path} — Download a generated video"
+  ]
+}

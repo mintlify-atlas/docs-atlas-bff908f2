@@ -1,0 +1,116 @@
+---
+title: "Media Management"
+description: "Upload and list background music files and local video materials."
+---
+
+## Background music
+
+### GET /api/v1/musics
+
+List all MP3 files available in the background music library (`resource/songs/`).
+
+```bash
+curl http://localhost:8080/api/v1/musics
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "files": [
+      {
+        "name": "output013.mp3",
+        "size": 1891269,
+        "file": "/path/to/resource/songs/output013.mp3"
+      }
+    ]
+  }
+}
+```
+
+<ResponseField name="files" type="array">
+  <Expandable title="file object">
+    <ResponseField name="name" type="string">Filename of the MP3.</ResponseField>
+    <ResponseField name="size" type="integer">File size in bytes.</ResponseField>
+    <ResponseField name="file" type="string">Absolute path on the server.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+### POST /api/v1/musics
+
+Upload an MP3 file to the background music library. Only `.mp3` files are accepted.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/musics \
+  -F "file=@/path/to/my-track.mp3"
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "file": "/path/to/resource/songs/my-track.mp3"
+  }
+}
+```
+
+After uploading, reference the file by name in `bgm_file` when generating a video.
+
+---
+
+## Video materials
+
+### GET /api/v1/video_materials
+
+List all local video and image files available as video materials.
+
+```bash
+curl http://localhost:8080/api/v1/video_materials
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "files": [
+      {
+        "name": "my-clip.mp4",
+        "size": 12345678,
+        "file": "/path/to/storage/local_videos/my-clip.mp4"
+      }
+    ]
+  }
+}
+```
+
+Supported formats: `mp4`, `mov`, `avi`, `flv`, `mkv`, `jpg`, `jpeg`, `png`.
+
+---
+
+### POST /api/v1/video_materials
+
+Upload a video or image file to the local materials library.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/video_materials \
+  -F "file=@/path/to/my-clip.mp4"
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "file": "/path/to/storage/local_videos/my-clip.mp4"
+  }
+}
+```
+
+<Note>
+  After uploading local materials, set `video_source = "local"` in your video generation request to use them as footage. See [Video Sources](/configuration/video-sources) for details.
+</Note>

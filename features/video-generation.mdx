@@ -1,0 +1,177 @@
+---
+title: "Video Generation"
+description: "End-to-end workflow for generating short videos from a topic or custom script using AI."
+keywords: ["video generation", "AI script", "video aspect ratio", "video concat", "video transition", "clip duration"]
+---
+
+MoneyPrinterTurbo takes a topic or keyword and turns it into a complete short video: AI-written script, sourced footage, synthesized voiceover, subtitles, and background music — all in one run.
+
+<CardGroup cols={2}>
+  <Card title="AI script writing" icon="wand-magic-sparkles">
+    Provide a topic and an LLM writes the full narration script.
+  </Card>
+  <Card title="Automatic footage search" icon="film">
+    The LLM generates search terms; matching clips are downloaded from Pexels or Pixabay.
+  </Card>
+  <Card title="Multiple aspect ratios" icon="crop">
+    Portrait, landscape, and square presets targeting different platforms.
+  </Card>
+  <Card title="Batch variants" icon="layer-group">
+    Generate several videos in one run and pick the best result.
+  </Card>
+</CardGroup>
+
+## How it works
+
+<Steps>
+  <Step title="Provide a topic or script">
+    Enter a short topic or keyword (e.g., "benefits of morning exercise"). If you leave the script field blank, the LLM generates a narration script from your topic. To use your own wording, paste the full script directly into the `video_script` field — the LLM step is skipped.
+  </Step>
+  <Step title="AI generates search terms">
+    After the script is ready, the LLM produces a list of search terms (default: 5 terms) used to find relevant stock footage. You can override these by supplying your own `video_terms` list.
+  </Step>
+  <Step title="Configure video settings">
+    Choose aspect ratio, clip duration, concat mode, transitions, and voice options. See the parameter reference below for all available settings.
+  </Step>
+  <Step title="Click Generate (or call the API)">
+    In the Web UI click **Generate**. Via the API, `POST /api/v1/videos` with your parameters. The task runs asynchronously; poll `GET /api/v1/tasks/{task_id}` for progress.
+  </Step>
+  <Step title="Wait for processing">
+    The pipeline runs in order: script → terms → audio → subtitles → footage → final render. Progress is reported as a percentage (0–100).
+  </Step>
+  <Step title="Download the finished video">
+    When `state` reaches complete, the response contains URLs for each `final-N.mp4` and a `combined-N.mp4` (footage only, no audio overlay). Download directly from the Web UI or via the returned URLs.
+  </Step>
+</Steps>
+
+## Aspect ratios
+
+<Tabs>
+  <Tab title="Portrait 9:16">
+    **Resolution:** 1080 × 1920
+
+    Optimized for vertical short-form platforms (TikTok, Instagram Reels, YouTube Shorts). This is the default.
+
+    ```python
+    video_aspect = "9:16"
+    ```
+  </Tab>
+  <Tab title="Landscape 16:9">
+    **Resolution:** 1920 × 1080
+
+    Standard widescreen format for YouTube, Bilibili, and desktop viewers.
+
+    ```python
+    video_aspect = "16:9"
+    ```
+  </Tab>
+  <Tab title="Square 1:1">
+    **Resolution:** 1080 × 1080
+
+    Works on both mobile and desktop feeds, common on Instagram.
+
+    ```python
+    video_aspect = "1:1"
+    ```
+  </Tab>
+</Tabs>
+
+## Parameter reference
+
+<ParamField body="video_subject" type="string" required>
+  The topic or keyword for the video. Used by the LLM to generate the script and search terms. Required even when providing a custom `video_script`.
+</ParamField>
+
+<ParamField body="video_script" type="string">
+  Full narration script. When provided, the LLM script-generation step is skipped entirely and this text is used as-is for voiceover and subtitles.
+</ParamField>
+
+<ParamField body="video_terms" type="string | array">
+  Search terms used to find stock footage. When omitted, the LLM generates them automatically from the subject and script. Supply a comma-separated string or a JSON array to override.
+</ParamField>
+
+<ParamField body="video_aspect" type="string" default="9:16">
+  Output aspect ratio. One of `"9:16"` (portrait), `"16:9"` (landscape), or `"1:1"` (square).
+</ParamField>
+
+<ParamField body="video_concat_mode" type="string" default="random">
+  How footage clips are ordered before rendering.
+
+  - `"random"` — clips are shuffled into a random order each run, producing a different result every time.
+  - `"sequential"` — clips appear in the order they were downloaded, one segment per source video.
+</ParamField>
+
+<ParamField body="video_transition_mode" type="string" default="none">
+  Transition effect applied between clips.
+
+  | Value | Effect |
+  |---|---|
+  | `none` | Hard cut, no transition |
+  | `Shuffle` | Randomly picks a different transition per cut |
+  | `FadeIn` | Clip fades in from black |
+  | `FadeOut` | Clip fades out to black |
+  | `SlideIn` | Clip slides in from a random edge |
+  | `SlideOut` | Clip slides out to a random edge |
+</ParamField>
+
+<ParamField body="video_clip_duration" type="integer" default="5">
+  Maximum duration in seconds that each footage clip appears on screen. Longer values mean fewer cuts; shorter values create a faster-paced edit.
+</ParamField>
+
+<ParamField body="video_count" type="integer" default="1">
+  Number of video variants to generate in one task run. Each variant uses a different random clip selection. See [Batch generation](/features/batch-generation).
+</ParamField>
+
+<ParamField body="video_source" type="string" default="pexels">
+  Where to source footage. Built-in options are `"pexels"` and `"pixabay"`. Use `"local"` together with `video_materials` to supply your own clips.
+</ParamField>
+
+<ParamField body="custom_audio_file" type="string">
+  Absolute path to a pre-recorded MP3 file. When set, the TTS step is skipped and this audio is used directly. Subtitles are also disabled when a custom audio file is provided, since there is no word-boundary data from TTS.
+</ParamField>
+
+<ParamField body="video_language" type="string">
+  Language hint for script and subtitle generation. Leave blank to auto-detect from the subject. Example values: `"zh-CN"`, `"en-US"`.
+</ParamField>
+
+## API example
+
+```json
+{
+  "video_subject": "Benefits of morning exercise",
+  "video_aspect": "9:16",
+  "video_concat_mode": "random",
+  "video_transition_mode": "FadeIn",
+  "video_clip_duration": 5,
+  "video_count": 2,
+  "voice_name": "en-US-AriaNeural-Female",
+  "bgm_type": "random",
+  "bgm_volume": 0.2,
+  "subtitle_enabled": true,
+  "font_size": 60
+}
+```
+
+<Note>
+  When `video_count` is greater than 1, `video_concat_mode` is forced to `"random"` for all variants regardless of what you set, so each video gets a unique clip arrangement.
+</Note>
+
+## Using custom footage
+
+Set `video_source` to `"local"` and pass a list of file paths in `video_materials`. The pipeline preprocesses each file — images are converted to short video clips with a gentle zoom effect, then all clips are concatenated to match the audio length.
+
+```json
+{
+  "video_subject": "My travel highlights",
+  "video_source": "local",
+  "video_materials": [
+    {"provider": "local", "url": "/path/to/clip1.mp4"},
+    {"provider": "local", "url": "/path/to/clip2.mp4"},
+    {"provider": "local", "url": "/path/to/photo.jpg"}
+  ]
+}
+```
+
+<Tip>
+  Images placed in `video_materials` are automatically animated with a slow zoom and converted to MP4 before being used as footage.
+</Tip>

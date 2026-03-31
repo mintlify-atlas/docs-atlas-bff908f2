@@ -1,0 +1,173 @@
+---
+title: "Video Generation"
+description: "Endpoints for generating videos, subtitles, and audio."
+---
+
+## POST /api/v1/videos
+
+Generate a complete short video. The request is processed asynchronously — the response returns a `task_id` to poll for status.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/videos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "video_subject": "benefits of morning exercise",
+    "video_aspect": "9:16",
+    "video_count": 1
+  }'
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "task_id": "6c85c8cc-a77a-42b9-bc30-947815aa0558"
+  }
+}
+```
+
+### Request parameters
+
+<ParamField body="video_subject" type="string" required>
+  The topic or keyword for the video. The LLM uses this to write the script and find footage search terms.
+</ParamField>
+
+<ParamField body="video_script" type="string">
+  A custom script to use instead of AI generation. When provided, the LLM script generation step is skipped.
+</ParamField>
+
+<ParamField body="video_terms" type="string or array">
+  Custom search keywords for finding footage. If omitted, the LLM generates them from the subject and script.
+</ParamField>
+
+<ParamField body="video_aspect" type="string" default="9:16">
+  Output video aspect ratio. Options: `"9:16"` (portrait, 1080×1920), `"16:9"` (landscape, 1920×1080), `"1:1"` (square, 1080×1080).
+</ParamField>
+
+<ParamField body="video_concat_mode" type="string" default="random">
+  How footage clips are ordered. `"random"` shuffles clips; `"sequential"` uses them in retrieval order.
+</ParamField>
+
+<ParamField body="video_transition_mode" type="string" default="null">
+  Transition effect between clips. Options: `null` (none), `"Shuffle"`, `"FadeIn"`, `"FadeOut"`, `"SlideIn"`, `"SlideOut"`.
+</ParamField>
+
+<ParamField body="video_clip_duration" type="integer" default="5">
+  Duration in seconds of each footage clip before cutting to the next.
+</ParamField>
+
+<ParamField body="video_count" type="integer" default="1">
+  Number of video variants to generate. Each variant uses a different random selection of footage clips.
+</ParamField>
+
+<ParamField body="video_source" type="string" default="pexels">
+  Where to source footage. Options: `"pexels"`, `"pixabay"`, `"local"`.
+</ParamField>
+
+<ParamField body="video_materials" type="array">
+  List of specific local material objects. Each object has `provider` (string), `url` (string), and `duration` (integer) fields. Used when `video_source` is `"local"`.
+</ParamField>
+
+<ParamField body="custom_audio_file" type="string">
+  Path to a custom audio file on the server. When set, TTS is skipped and subtitles are disabled.
+</ParamField>
+
+<ParamField body="video_language" type="string" default="">
+  Language code (e.g. `"en"`, `"zh"`, `"fr"`). Leave empty for auto-detection from the script.
+</ParamField>
+
+<ParamField body="voice_name" type="string">
+  Name of the TTS voice to use. See [Voice Synthesis](/features/voice-synthesis) for available voices.
+</ParamField>
+
+<ParamField body="voice_volume" type="float" default="1.0">
+  Voice narration volume. Range: `0.0`–`1.0`.
+</ParamField>
+
+<ParamField body="voice_rate" type="float" default="1.0">
+  Speech speed multiplier. `1.2` is 20% faster than normal.
+</ParamField>
+
+<ParamField body="bgm_type" type="string" default="random">
+  Background music selection mode. `"random"` picks a random track; `""` disables music.
+</ParamField>
+
+<ParamField body="bgm_file" type="string">
+  Specific MP3 filename from the `resource/songs/` directory to use as background music.
+</ParamField>
+
+<ParamField body="bgm_volume" type="float" default="0.2">
+  Background music volume. Range: `0.0`–`1.0`.
+</ParamField>
+
+<ParamField body="subtitle_enabled" type="boolean" default="true">
+  Whether to generate and burn subtitles into the video.
+</ParamField>
+
+<ParamField body="subtitle_position" type="string" default="bottom">
+  Subtitle vertical position: `"bottom"`, `"top"`, or `"center"`.
+</ParamField>
+
+<ParamField body="font_name" type="string" default="STHeitiMedium.ttc">
+  Subtitle font filename. The file must exist in `resource/fonts/`.
+</ParamField>
+
+<ParamField body="text_fore_color" type="string" default="#FFFFFF">
+  Subtitle text color as a hex string.
+</ParamField>
+
+<ParamField body="text_background_color" type="boolean or string" default="true">
+  Subtitle background fill. `true` for default, `false` to disable, or a hex color string.
+</ParamField>
+
+<ParamField body="font_size" type="integer" default="60">
+  Subtitle font size in pixels.
+</ParamField>
+
+<ParamField body="stroke_color" type="string" default="#000000">
+  Subtitle text outline color.
+</ParamField>
+
+<ParamField body="stroke_width" type="float" default="1.5">
+  Subtitle text outline width in pixels.
+</ParamField>
+
+<ParamField body="paragraph_number" type="integer" default="1">
+  Number of script paragraphs the LLM should generate when writing the script.
+</ParamField>
+
+---
+
+## POST /api/v1/subtitle
+
+Generate subtitle and audio files only, without compositing a full video. Useful for previewing or post-processing subtitles separately.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/subtitle \
+  -H "Content-Type: application/json" \
+  -d '{
+    "video_script": "Morning exercise improves energy levels and mental clarity.",
+    "voice_name": "en-US-JennyNeural"
+  }'
+```
+
+Accepts the same subtitle and voice parameters as `/api/v1/videos`. Returns a `task_id`.
+
+---
+
+## POST /api/v1/audio
+
+Generate a voice narration audio file only, without video or subtitles.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/audio \
+  -H "Content-Type: application/json" \
+  -d '{
+    "video_script": "Morning exercise improves energy levels and mental clarity.",
+    "voice_name": "en-US-JennyNeural",
+    "voice_rate": 1.2
+  }'
+```
+
+Returns a `task_id`. Poll `/api/v1/tasks/{task_id}` for the audio file URL.

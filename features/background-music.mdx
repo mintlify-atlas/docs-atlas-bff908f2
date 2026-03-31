@@ -1,0 +1,101 @@
+---
+title: "Background Music"
+description: "Add background music to your videos from a built-in library or your own files."
+---
+
+MoneyPrinterTurbo can automatically add background music to your generated videos. You can use the built-in library, specify a particular track, or upload your own MP3 files.
+
+## Configuration
+
+<ParamField body="bgm_type" type="string" default="random">
+  How to select background music:
+  - `"random"` — pick a random MP3 from the `resource/songs/` library
+  - `""` (empty string) — disable background music entirely
+</ParamField>
+
+<ParamField body="bgm_file" type="string" default="">
+  Filename of a specific MP3 to use, e.g. `"output013.mp3"`. The file must exist in the `resource/songs/` directory. Takes precedence over `bgm_type` when set.
+</ParamField>
+
+<ParamField body="bgm_volume" type="float" default="0.2">
+  Background music volume relative to the voice narration. Range: `0.0` (silent) to `1.0` (full volume). The default of `0.2` keeps music subtle so it does not overpower the voice.
+</ParamField>
+
+## Built-in music library
+
+The project ships with a set of default background tracks located in `resource/songs/`. You can list available tracks via the API:
+
+```bash
+curl http://localhost:8080/api/v1/musics
+```
+
+```json
+{
+  "status": 200,
+  "message": "success",
+  "data": {
+    "files": [
+      {
+        "name": "output013.mp3",
+        "size": 1891269,
+        "file": "/path/to/resource/songs/output013.mp3"
+      }
+    ]
+  }
+}
+```
+
+## Adding your own music
+
+You can add custom background music in two ways:
+
+<Tabs>
+  <Tab title="Upload via API">
+    Use the `POST /api/v1/musics` endpoint to upload an MP3 file. It will be saved to the `resource/songs/` directory and immediately available.
+
+    ```bash
+    curl -X POST http://localhost:8080/api/v1/musics \
+      -F "file=@/path/to/my-track.mp3"
+    ```
+
+    ```json
+    {
+      "status": 200,
+      "message": "success",
+      "data": {
+        "file": "/path/to/resource/songs/my-track.mp3"
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Copy files manually">
+    Place any `.mp3` file directly into the `resource/songs/` directory in the project root:
+
+    ```
+    MoneyPrinterTurbo/
+      resource/
+        songs/
+          output013.mp3    ← default tracks
+          my-track.mp3     ← your file
+    ```
+
+    It will be picked up automatically on the next video generation.
+  </Tab>
+</Tabs>
+
+<Warning>
+  The default music files bundled with the project were sourced from YouTube videos. Review them for copyright compliance before using them in published content and remove any files you do not have rights to.
+</Warning>
+
+## Disabling background music
+
+To generate videos without any background music, set `bgm_type` to an empty string in your API request:
+
+```json
+{
+  "video_subject": "benefits of morning exercise",
+  "bgm_type": ""
+}
+```
+
+Or leave the BGM field empty in the Web UI.

@@ -1,97 +1,69 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "MoneyPrinterTurbo"
+description: "Generate high-definition short videos with one click using AI. Provide a topic, and MoneyPrinterTurbo handles the script, footage, voice, subtitles, and background music automatically."
 ---
 
-## Setting up
+## Welcome to MoneyPrinterTurbo
 
-Get your documentation site up and running in minutes.
+MoneyPrinterTurbo is an open-source AI video generation platform. Give it a topic or keyword and it produces a complete, high-definition short video — script, royalty-free footage, voice narration, subtitles, and background music — all in one automated pipeline.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+Whether you want to create content for TikTok, YouTube Shorts, or any short-form platform, MoneyPrinterTurbo handles the entire production workflow so you can focus on ideas rather than editing.
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get your first AI video generated in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Docker Deployment" icon="docker" href="/installation/docker">
+    Deploy with Docker in a single command
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="sliders" href="/configuration/overview">
+    Set up LLM providers, video sources, and voice settings
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Integrate MoneyPrinterTurbo into your own applications
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Key features
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="AI Script Generation" icon="wand-magic-sparkles" href="/features/video-generation">
+    Generate compelling video scripts from any topic using OpenAI, Gemini, DeepSeek, Qwen, Ollama, and more
+  </Card>
+  <Card title="Voice Synthesis" icon="microphone" href="/features/voice-synthesis">
+    Choose from hundreds of voices with real-time preview using Edge TTS, Azure, and SiliconFlow
+  </Card>
+  <Card title="Auto Subtitles" icon="closed-captioning" href="/features/subtitles">
+    Automatically generate and style subtitles using Edge or Whisper engines
+  </Card>
+  <Card title="Royalty-Free Footage" icon="film" href="/configuration/video-sources">
+    Pull HD video clips automatically from Pexels and Pixabay
+  </Card>
+  <Card title="Background Music" icon="music" href="/features/background-music">
+    Add background music with adjustable volume from a built-in library or your own files
+  </Card>
+  <Card title="Batch Generation" icon="layer-group" href="/features/batch-generation">
+    Generate multiple video variants at once and pick the best one
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## How it works
 
-## Need inspiration?
+<Steps>
+  <Step title="Provide a topic">
+    Enter a topic or keyword in the Web UI or via the API — for example, "benefits of morning exercise."
+  </Step>
+  <Step title="Configure your preferences">
+    Choose video aspect ratio (9:16 portrait, 16:9 landscape), voice, subtitle style, and LLM provider.
+  </Step>
+  <Step title="Generate">
+    MoneyPrinterTurbo automatically writes the script, finds matching footage, synthesizes voice narration, generates subtitles, and assembles the final video.
+  </Step>
+  <Step title="Download and share">
+    Download your finished MP4 video and publish it to TikTok, YouTube Shorts, Instagram Reels, or any platform.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  MoneyPrinterTurbo can be used via its built-in **Web UI** (Streamlit) for a no-code experience, or through its **REST API** for programmatic integration. Both interfaces support the same full feature set.
+</Note>
